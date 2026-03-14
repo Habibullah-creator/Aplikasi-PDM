@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ERD Database PAMSIMAS</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Sora:wght@300;400;600;700&display=swap');
+
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --border: #1e2d45;
+    --accent: #00d4ff;
+    --accent2: #00ff9d;
+    --accent3: #ff6b6b;
+    --accent4: #ffd166;
+    --accent5: #c77dff;
+    --accent6: #ff9f43;
+    --text: #e2e8f0;
+    --muted: #64748b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Sora', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: auto;
+  }
+
+  header {
+    padding: 24px 40px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: rgba(0,212,255,0.03);
+    backdrop-filter: blur(10px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  header .icon {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+
+  header h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
+  header span { color: var(--muted); font-size: 13px; margin-left: 8px; }
+
+  .legend {
+    display: flex; gap: 20px; flex-wrap: wrap;
+    padding: 16px 40px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255,255,255,0.01);
+  }
+
+  .legend-item {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; color: var(--muted);
+  }
+
+  .legend-dot {
+    width: 12px; height: 12px; border-radius: 3px;
+  }
+
+  .canvas-container {
+    padding: 40px;
+    overflow: auto;
+  }
+
+  .erd-canvas {
+    position: relative;
+    width: 2200px;
+    min-height: 1600px;
+  }
+
+  svg.lines {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .table-card {
+    position: absolute;
+    background: var(--surface);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    z-index: 10;
+    width: 260px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    transition: box-shadow 0.3s, transform 0.3s;
+  }
+
+  .table-card:hover {
+    box-shadow: 0 16px 48px rgba(0,212,255,0.15);
+    transform: translateY(-2px);
+  }
+
+  .table-header {
+    padding: 12px 16px;
+    display: flex; align-items: center; gap: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .table-icon { font-size: 16px; }
+
+  .table-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+
+  .table-count {
+    margin-left: auto;
+    font-size: 10px;
+    color: var(--muted);
+    background: rgba(255,255,255,0.05);
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+
+  .table-fields {
+    padding: 8px 0;
+  }
+
+  .field-row {
+    padding: 5px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    transition: background 0.15s;
+  }
+
+  .field-row:hover { background: rgba(255,255,255,0.03); }
+
+  .field-row.pk { background: rgba(255,209,102,0.05); }
+  .field-row.fk { background: rgba(0,212,255,0.03); }
+
+  .field-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 3px;
+    min-width: 24px;
+    text-align: center;
+  }
+
+  .badge-pk { background: rgba(255,209,102,0.2); color: var(--accent4); }
+  .badge-fk { background: rgba(0,212,255,0.15); color: var(--accent); }
+  .badge-uk { background: rgba(0,255,157,0.15); color: var(--accent2); }
+
+  .field-name {
+    flex: 1;
+    color: var(--text);
+  }
+
+  .field-type {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .field-null {
+    font-size: 9px;
+    color: #ff6b6b;
+  }
+
+  .section-label {
+    position: absolute;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: rgba(255,255,255,0.04);
+    padding: 4px 12px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+
+  line { opacity: 0.5; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="icon">💧</div>
+  <div>
+    <h1>ERD Database Aplikasi PAMSIMAS <span>— 12 Tabel Utama</span></h1>
+  </div>
+</header>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#ffd166"></div> Primary Key (PK)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#00d4ff"></div> Foreign Key (FK)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#00ff9d"></div> Unique Key (UK)</div>
+  <div class="legend-item" style="margin-left:auto; color:#64748b; font-size:12px;">💡 Hover tabel untuk highlight · Scroll untuk melihat semua tabel</div>
+</div>
+
+<div class="canvas-container">
+  <div class="erd-canvas" id="canvas">
+
+    <svg class="lines" id="svgLines"></svg>
+
+    <!-- LABEL SECTIONS -->
+    <div class="section-label" style="left:30px; top:20px; color:#00d4ff; border-color:rgba(0,212,255,0.3)">🔐 Autentikasi</div>
+    <div class="section-label" style="left:650px; top:20px; color:#00ff9d; border-color:rgba(0,255,157,0.3)">👥 Pelanggan</div>
+    <div class="section-label" style="left:1200px; top:20px; color:#ffd166; border-color:rgba(255,209,102,0.3)">💧 Meteran & Tagihan</div>
+    <div class="section-label" style="left:30px; top:720px; color:#ff6b6b; border-color:rgba(255,107,107,0.3)">🛠️ Infrastruktur</div>
+    <div class="section-label" style="left:650px; top:720px; color:#c77dff; border-color:rgba(199,125,255,0.3)">🔔 Notifikasi & Log</div>
+
+    <!-- ===== TABLE: users ===== -->
+    <div class="table-card" id="t-users" style="left:30px; top:60px;">
+      <div class="table-header" style="background:linear-gradient(135deg,rgba(0,212,255,0.15),rgba(0,212,255,0.05))">
+        <span class="table-icon">👤</span>
+        <span class="table-name" style="color:#00d4ff">users</span>
+        <span class="table-count">12 fields</span>
+      </div>
+      <div class="table-fields">
+        <div class="field-row pk"><span class="field-badge badge-pk">PK</span><span class="field-name">id</span><span class="field-type">bigint</span></div>
+        <div class="field-row"><span class="field-badge badge-uk">UK</span><span class="field-name">email</span><span class="field-type">varchar(100)</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">name</span><span class="field-type">varchar(100)</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">password</span><span class="field-type">varchar(255)</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">role</span><span class="field-type">enum</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">phone</span><span class="field-type">varchar(20)</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">photo</span><span class="field-type">varchar(255)</span><span class="field-null">null</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">is_active</span><span class="field-type">tinyint(1)</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">fcm_token</span><span class="field-type">text</span><span class="field-null">null</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">email_verified_at</span><span class="field-type">timestamp</span><span class="field-null">null</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">created_at</span><span class="field-type">timestamp</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">updated_at</span><span class="field-type">timestamp</span></div>
+      </div>
+    </div>
+
+    <!-- ===== TABLE: password_resets ===== -->
+    <div class="table-card" id="t-pwreset" style="left:310px; top:60px;">
+      <div class="table-header" style="background:linear-gradient(135deg,rgba(0,212,255,0.1),rgba(0,212,255,0.03))">
+        <span class="table-icon">🔑</span>
+        <span class="table-name" style="color:#00d4ff">password_resets</span>
+        <span class="table-count">4 fields</span>
+      </div>
+      <div class="table-fields">
+        <div class="field-row pk"><span class="field-badge badge-pk">PK</span><span class="field-name">id</span><span class="field-type">bigint</span></div>
+        <div class="field-row fk"><span class="field-badge badge-fk">FK</span><span class="field-name">user_id</span><span class="field-type">bigint</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">token</span><span class="field-type">varchar(255)</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">expires_at</span><span class="field-type">timestamp</span></div>
+      </div>
+    </div>
+
+    <!-- ===== TABLE: zones ===== -->
+    <div class="table-card" id="t-zones" style="left:650px; top:60px;">
+      <div class="table-header" style="background:linear-gradient(135deg,rgba(0,255,157,0.12),rgba(0,255,157,0.03))">
+        <span class="table-icon">🗺️</span>
+        <span class="table-name" style="color:#00ff9d">zones</span>
+        <span class="table-count">6 fields</span>
+      </div>
+      <div class="table-fields">
+        <div class="field-row pk"><span class="field-badge badge-pk">PK</span><span class="field-name">id</span><span class="field-type">bigint</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">name</span><span class="field-type">varchar(100)</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">description</span><span class="field-type">text</span><span class="field-null">null</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">petugas_id</span><span class="field-type">bigint</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">created_at</span><span class="field-type">timestamp</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">updated_at</span><span class="field-type">timestamp</span></div>
+      </div>
+    </div>
+
+    <!-- ===== TABLE: customers ===== -->
+    <div class="table-card" id="t-customers" style="left:930px; top:60px;">
+      <div class="table-header" style="background:linear-gradient(135deg,rgba(0,255,157,0.15),rgba(0,255,157,0.05))">
+        <span class="table-icon">🏠</span>
+        <span class="table-name" style="color:#00ff9d">customers</span>
+        <span class="table-count">14 fields</span>
+      </div>
+      <div class="table-fields">
+        <div class="field-row pk"><span class="field-badge badge-pk">PK</span><span class="field-name">id</span><span class="field-type">bigint</span></div>
+        <div class="field-row fk"><span class="field-badge badge-fk">FK</span><span class="field-name">user_id</span><span class="field-type">bigint</span></div>
+        <div class="field-row fk"><span class="field-badge badge-fk">FK</span><span class="field-name">zone_id</span><span class="field-type">bigint</span></div>
+        <div class="field-row"><span class="field-badge badge-uk">UK</span><span class="field-name">no_sambungan</span><span class="field-type">varchar(20)</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">nik</span><span class="field-type">varchar(20)</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">nama_lengkap</span><span class="field-type">varchar(150)</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">alamat</span><span class="field-type">text</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">rt_rw</span><span class="field-type">varchar(10)</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">golongan</span><span class="field-type">enum</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">tanggal_daftar</span><span class="field-type">date</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">status</span><span class="field-type">enum</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">latitude</span><span class="field-type">decimal(10,8)</span><span class="field-null">null</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">longitude</span><span class="field-type">decimal(11,8)</span><span class="field-null">null</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">created_at</span><span class="field-type">timestamp</span></div>
+      </div>
+    </div>
+
+    <!-- ===== TABLE: tariffs ===== -->
+    <div class="table-card" id="t-tariffs" style="left:1210px; top:60px;">
+      <div class="table-header" style="background:linear-gradient(135deg,rgba(255,209,102,0.12),rgba(255,209,102,0.04))">
+        <span class="table-icon">💰</span>
+        <span class="table-name" style="color:#ffd166">tariffs</span>
+        <span class="table-count">8 fields</span>
+      </div>
+      <div class="table-fields">
+        <div class="field-row pk"><span class="field-badge badge-pk">PK</span><span class="field-name">id</span><span class="field-type">bigint</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">golongan</span><span class="field-type">enum</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">batas_bawah_m3</span><span class="field-type">decimal(8,2)</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">batas_atas_m3</span><span class="field-type">decimal(8,2)</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">harga_per_m3</span><span class="field-type">decimal(12,2)</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">biaya_abodemen</span><span class="field-type">decimal(12,2)</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">berlaku_mulai</span><span class="field-type">date</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">is_active</span><span class="field-type">tinyint(1)</span></div>
+      </div>
+    </div>
+
+    <!-- ===== TABLE: meter_readings ===== -->
+    <div class="table-card" id="t-meter" style="left:1490px; top:60px;">
+      <div class="table-header" style="background:linear-gradient(135deg,rgba(255,209,102,0.15),rgba(255,209,102,0.05))">
+        <span class="table-icon">🔢</span>
+        <span class="table-name" style="color:#ffd166">meter_readings</span>
+        <span class="table-count">11 fields</span>
+      </div>
+      <div class="table-fields">
+        <div class="field-row pk"><span class="field-badge badge-pk">PK</span><span class="field-name">id</span><span class="field-type">bigint</span></div>
+        <div class="field-row fk"><span class="field-badge badge-fk">FK</span><span class="field-name">customer_id</span><span class="field-type">bigint</span></div>
+        <div class="field-row fk"><span class="field-badge badge-fk">FK</span><span class="field-name">petugas_id</span><span class="field-type">bigint</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">periode_bulan</span><span class="field-type">tinyint</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">periode_tahun</span><span class="field-type">year</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">angka_awal</span><span class="field-type">decimal(10,2)</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">angka_akhir</span><span class="field-type">decimal(10,2)</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">pemakaian_m3</span><span class="field-type">decimal(10,2)</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">foto_meteran</span><span class="field-type">varchar(255)</span><span class="field-null">null</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">tanggal_baca</span><span class="field-type">date</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">keterangan</span><span class="field-type">text</span><span class="field-null">null</span></div>
+      </div>
+    </div>
+
+    <!-- ===== TABLE: bills ===== -->
+    <div class="table-card" id="t-bills" style="left:1490px; top:500px;">
+      <div class="table-header" style="background:linear-gradient(135deg,rgba(255,107,107,0.15),rgba(255,107,107,0.05))">
+        <span class="table-icon">🧾</span>
+        <span class="table-name" style="color:#ff6b6b">bills</span>
+        <span class="table-count">14 fields</span>
+      </div>
+      <div class="table-fields">
+        <div class="field-row pk"><span class="field-badge badge-pk">PK</span><span class="field-name">id</span><span class="field-type">bigint</span></div>
+        <div class="field-row fk"><span class="field-badge badge-fk">FK</span><span class="field-name">customer_id</span><span class="field-type">bigint</span></div>
+        <div class="field-row fk"><span class="field-badge badge-fk">FK</span><span class="field-name">meter_reading_id</span><span class="field-type">bigint</span></div>
+        <div class="field-row fk"><span class="field-badge badge-fk">FK</span><span class="field-name">tariff_id</span><span class="field-type">bigint</span></div>
+        <div class="field-row"><span class="field-badge badge-uk">UK</span><span class="field-name">no_tagihan</span><span class="field-type">varchar(30)</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">periode_bulan</span><span class="field-type">tinyint</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">periode_tahun</span><span class="field-type">year</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">biaya_pemakaian</span><span class="field-type">decimal(12,2)</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">biaya_abodemen</span><span class="field-type">decimal(12,2)</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">denda</span><span class="field-type">decimal(12,2)</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">total_tagihan</span><span class="field-type">decimal(12,2)</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">jatuh_tempo</span><span class="field-type">date</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">status</span><span class="field-type">enum</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">created_at</span><span class="field-type">timestamp</span></div>
+      </div>
+    </div>
+
+    <!-- ===== TABLE: payments ===== -->
+    <div class="table-card" id="t-payments" style="left:1770px; top:500px;">
+      <div class="table-header" style="background:linear-gradient(135deg,rgba(255,209,102,0.15),rgba(255,209,102,0.05))">
+        <span class="table-icon">💳</span>
+        <span class="table-name" style="color:#ffd166">payments</span>
+        <span class="table-count">10 fields</span>
+      </div>
+      <div class="table-fields">
+        <div class="field-row pk"><span class="field-badge badge-pk">PK</span><span class="field-name">id</span><span class="field-type">bigint</span></div>
+        <div class="field-row fk"><span class="field-badge badge-fk">FK</span><span class="field-name">bill_id</span><span class="field-type">bigint</span></div>
+        <div class="field-row fk"><span class="field-badge badge-fk">FK</span><span class="field-name">petugas_id</span><span class="field-type">bigint</span></div>
+        <div class="field-row"><span class="field-badge badge-uk">UK</span><span class="field-name">no_kuitansi</span><span class="field-type">varchar(30)</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">jumlah_bayar</span><span class="field-type">decimal(12,2)</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">metode_bayar</span><span class="field-type">enum</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">tanggal_bayar</span><span class="field-type">datetime</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">bukti_bayar</span><span class="field-type">varchar(255)</span><span class="field-null">null</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">keterangan</span><span class="field-type">text</span><span class="field-null">null</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">created_at</span><span class="field-type">timestamp</span></div>
+      </div>
+    </div>
+
+    <!-- ===== TABLE: complaints ===== -->
+    <div class="table-card" id="t-complaints" style="left:30px; top:760px;">
+      <div class="table-header" style="background:linear-gradient(135deg,rgba(255,107,107,0.15),rgba(255,107,107,0.05))">
+        <span class="table-icon">📢</span>
+        <span class="table-name" style="color:#ff6b6b">complaints</span>
+        <span class="table-count">12 fields</span>
+      </div>
+      <div class="table-fields">
+        <div class="field-row pk"><span class="field-badge badge-pk">PK</span><span class="field-name">id</span><span class="field-type">bigint</span></div>
+        <div class="field-row fk"><span class="field-badge badge-fk">FK</span><span class="field-name">customer_id</span><span class="field-type">bigint</span></div>
+        <div class="field-row fk"><span class="field-badge badge-fk">FK</span><span class="field-name">handler_id</span><span class="field-type">bigint</span><span class="field-null">null</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">no_laporan</span><span class="field-type">varchar(20)</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">kategori</span><span class="field-type">enum</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">judul</span><span class="field-type">varchar(200)</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">deskripsi</span><span class="field-type">text</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">foto</span><span class="field-type">varchar(255)</span><span class="field-null">null</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">latitude</span><span class="field-type">decimal(10,8)</span><span class="field-null">null</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">longitude</span><span class="field-type">decimal(11,8)</span><span class="field-null">null</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">status</span><span class="field-type">enum</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">created_at</span><span class="field-type">timestamp</span></div>
+      </div>
+    </div>
+
+    <!-- ===== TABLE: infrastructures ===== -->
+    <div class="table-card" id="t-infra" style="left:310px; top:760px;">
+      <div class="table-header" style="background:linear-gradient(135deg,rgba(255,107,107,0.12),rgba(255,107,107,0.03))">
+        <span class="table-icon">🔧</span>
+        <span class="table-name" style="color:#ff6b6b">infrastructures</span>
+        <span class="table-count">10 fields</span>
+      </div>
+      <div class="table-fields">
+        <div class="field-row pk"><span class="field-badge badge-pk">PK</span><span class="field-name">id</span><span class="field-type">bigint</span></div>
+        <div class="field-row fk"><span class="field-badge badge-fk">FK</span><span class="field-name">zone_id</span><span class="field-type">bigint</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">nama_aset</span><span class="field-type">varchar(150)</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">jenis_aset</span><span class="field-type">enum</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">kondisi</span><span class="field-type">enum</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">tgl_pemasangan</span><span class="field-type">date</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">tgl_perawatan</span><span class="field-type">date</span><span class="field-null">null</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">latitude</span><span class="field-type">decimal(10,8)</span><span class="field-null">null</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">longitude</span><span class="field-type">decimal(11,8)</span><span class="field-null">null</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">keterangan</span><span class="field-type">text</span><span class="field-null">null</span></div>
+      </div>
+    </div>
+
+    <!-- ===== TABLE: notifications ===== -->
+    <div class="table-card" id="t-notif" style="left:650px; top:760px;">
+      <div class="table-header" style="background:linear-gradient(135deg,rgba(199,125,255,0.15),rgba(199,125,255,0.05))">
+        <span class="table-icon">🔔</span>
+        <span class="table-name" style="color:#c77dff">notifications</span>
+        <span class="table-count">9 fields</span>
+      </div>
+      <div class="table-fields">
+        <div class="field-row pk"><span class="field-badge badge-pk">PK</span><span class="field-name">id</span><span class="field-type">bigint</span></div>
+        <div class="field-row fk"><span class="field-badge badge-fk">FK</span><span class="field-name">user_id</span><span class="field-type">bigint</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">title</span><span class="field-type">varchar(200)</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">body</span><span class="field-type">text</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">type</span><span class="field-type">enum</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">reference_id</span><span class="field-type">bigint</span><span class="field-null">null</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">reference_type</span><span class="field-type">varchar(50)</span><span class="field-null">null</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">is_read</span><span class="field-type">tinyint(1)</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">created_at</span><span class="field-type">timestamp</span></div>
+      </div>
+    </div>
+
+    <!-- ===== TABLE: activity_logs ===== -->
+    <div class="table-card" id="t-logs" style="left:930px; top:760px;">
+      <div class="table-header" style="background:linear-gradient(135deg,rgba(199,125,255,0.12),rgba(199,125,255,0.03))">
+        <span class="table-icon">📋</span>
+        <span class="table-name" style="color:#c77dff">activity_logs</span>
+        <span class="table-count">7 fields</span>
+      </div>
+      <div class="table-fields">
+        <div class="field-row pk"><span class="field-badge badge-pk">PK</span><span class="field-name">id</span><span class="field-type">bigint</span></div>
+        <div class="field-row fk"><span class="field-badge badge-fk">FK</span><span class="field-name">user_id</span><span class="field-type">bigint</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">action</span><span class="field-type">varchar(100)</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">model_type</span><span class="field-type">varchar(100)</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">model_id</span><span class="field-type">bigint</span><span class="field-null">null</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">description</span><span class="field-type">text</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">ip_address</span><span class="field-type">varchar(45)</span></div>
+      </div>
+    </div>
+
+    <!-- ===== TABLE: settings ===== -->
+    <div class="table-card" id="t-settings" style="left:1210px; top:760px;">
+      <div class="table-header" style="background:linear-gradient(135deg,rgba(255,159,67,0.15),rgba(255,159,67,0.05))">
+        <span class="table-icon">⚙️</span>
+        <span class="table-name" style="color:#ff9f43">settings</span>
+        <span class="table-count">5 fields</span>
+      </div>
+      <div class="table-fields">
+        <div class="field-row pk"><span class="field-badge badge-pk">PK</span><span class="field-name">id</span><span class="field-type">bigint</span></div>
+        <div class="field-row"><span class="field-badge badge-uk">UK</span><span class="field-name">key</span><span class="field-type">varchar(100)</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">value</span><span class="field-type">text</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">description</span><span class="field-type">varchar(255)</span></div>
+        <div class="field-row"><span class="field-badge" style="min-width:24px"></span><span class="field-name">updated_at</span><span class="field-type">timestamp</span></div>
+      </div>
+    </div>
+
+  </div><!-- /canvas -->
+</div>
+
+<script>
+// Draw relationship lines
+const relations = [
+  // users → password_resets
+  { from: 't-users', to: 't-pwreset', color: '#00d4ff', label: '1:N' },
+  // users → customers
+  { from: 't-users', to: 't-customers', color: '#00ff9d', label: '1:1' },
+  // zones → customers
+  { from: 't-zones', to: 't-customers', color: '#00ff9d', label: '1:N' },
+  // customers → meter_readings
+  { from: 't-customers', to: 't-meter', color: '#ffd166', label: '1:N' },
+  // customers → bills
+  { from: 't-customers', to: 't-bills', color: '#ff6b6b', label: '1:N' },
+  // meter_readings → bills
+  { from: 't-meter', to: 't-bills', color: '#ffd166', label: '1:1' },
+  // tariffs → bills
+  { from: 't-tariffs', to: 't-bills', color: '#ffd166', label: '1:N' },
+  // bills → payments
+  { from: 't-bills', to: 't-payments', color: '#ff6b6b', label: '1:1' },
+  // users → meter_readings (petugas)
+  { from: 't-users', to: 't-meter', color: '#64748b', label: 'petugas' },
+  // users → payments (petugas)
+  { from: 't-users', to: 't-payments', color: '#64748b', label: 'petugas' },
+  // customers → complaints
+  { from: 't-customers', to: 't-complaints', color: '#ff6b6b', label: '1:N' },
+  // zones → infrastructures
+  { from: 't-zones', to: 't-infra', color: '#ff9f43', label: '1:N' },
+  // users → notifications
+  { from: 't-users', to: 't-notif', color: '#c77dff', label: '1:N' },
+  // users → activity_logs
+  { from: 't-users', to: 't-logs', color: '#c77dff', label: '1:N' },
+];
+
+function getCenter(el) {
+  const canvas = document.getElementById('canvas');
+  const canvasRect = canvas.getBoundingClientRect();
+  const rect = el.getBoundingClientRect();
+  return {
+    x: rect.left - canvasRect.left + rect.width / 2,
+    y: rect.top - canvasRect.top + rect.height / 2,
+    left: rect.left - canvasRect.left,
+    right: rect.left - canvasRect.left + rect.width,
+    top: rect.top - canvasRect.top,
+    bottom: rect.top - canvasRect.top + rect.height,
+  };
+}
+
+function drawLines() {
+  const svg = document.getElementById('svgLines');
+  svg.innerHTML = '';
+
+  // Set SVG size to canvas size
+  const canvas = document.getElementById('canvas');
+  svg.setAttribute('width', canvas.scrollWidth);
+  svg.setAttribute('height', canvas.scrollHeight);
+
+  relations.forEach(rel => {
+    const fromEl = document.getElementById(rel.from);
+    const toEl = document.getElementById(rel.to);
+    if (!fromEl || !toEl) return;
+
+    const f = getCenter(fromEl);
+    const t = getCenter(toEl);
+
+    // Choose best connection sides
+    let x1, y1, x2, y2;
+    if (Math.abs(f.x - t.x) > Math.abs(f.y - t.y)) {
+      // Horizontal dominant
+      if (f.x < t.x) { x1 = f.right; x2 = t.left; }
+      else { x1 = f.left; x2 = t.right; }
+      y1 = f.y; y2 = t.y;
+    } else {
+      // Vertical dominant
+      if (f.y < t.y) { y1 = f.bottom; y2 = t.top; }
+      else { y1 = f.top; y2 = t.bottom; }
+      x1 = f.x; x2 = t.x;
+    }
+
+    const mx = (x1 + x2) / 2;
+    const my = (y1 + y2) / 2;
+
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`);
+    path.setAttribute('stroke', rel.color);
+    path.setAttribute('stroke-width', '1.5');
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke-dasharray', '4,3');
+    path.setAttribute('opacity', '0.45');
+    svg.appendChild(path);
+
+    // Dot at start
+    const c1 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c1.setAttribute('cx', x1); c1.setAttribute('cy', y1);
+    c1.setAttribute('r', '3'); c1.setAttribute('fill', rel.color); c1.setAttribute('opacity', '0.7');
+    svg.appendChild(c1);
+
+    // Arrow at end
+    const c2 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    c2.setAttribute('cx', x2); c2.setAttribute('cy', y2);
+    c2.setAttribute('r', '4'); c2.setAttribute('fill', rel.color); c2.setAttribute('opacity', '0.9');
+    svg.appendChild(c2);
+
+    // Label
+    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    text.setAttribute('x', mx);
+    text.setAttribute('y', my - 4);
+    text.setAttribute('text-anchor', 'middle');
+    text.setAttribute('font-size', '9');
+    text.setAttribute('font-family', 'JetBrains Mono');
+    text.setAttribute('fill', rel.color);
+    text.setAttribute('opacity', '0.8');
+    text.textContent = rel.label;
+    svg.appendChild(text);
+  });
+}
+
+// Draw after layout
+setTimeout(drawLines, 200);
+window.addEventListener('resize', drawLines);
+</script>
+</body>
+</html>

@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAMSIMAS — Semua Tampilan</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Plus Jakarta Sans',sans-serif; background:#0f172a; color:#f8fafc; min-height:100vh; }
+
+/* ── TOP SWITCHER ── */
+.switcher {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 9999;
+  background: rgba(15,23,42,0.95); backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  padding: 12px 24px;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.switcher-logo { font-weight:800; font-size:15px; color:#38bdf8; margin-right:8px; display:flex;align-items:center;gap:8px; }
+.sw-btn {
+  padding: 8px 18px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.15);
+  background: transparent; color: rgba(255,255,255,0.6); cursor: pointer;
+  font-family: inherit; font-size: 13px; font-weight: 600;
+  transition: all 0.2s;
+}
+.sw-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
+.sw-btn.active { background: #0ea5e9; color: #fff; border-color: #0ea5e9; }
+.sw-badge { font-size:10px; background:rgba(255,255,255,0.1); padding:2px 7px; border-radius:10px; margin-left:4px; }
+
+.view-container { padding-top: 60px; min-height: 100vh; display:flex; align-items:center; justify-content:center; }
+.view { display:none; width:100%; min-height: calc(100vh - 60px); }
+.view.active { display:flex; }
+
+/* ══════════════════════════════════
+   1. HALAMAN LOGIN
+══════════════════════════════════ */
+.login-view {
+  background: linear-gradient(135deg, #0c1a2e 0%, #0f2744 50%, #0a1628 100%);
+  align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+}
+
+.login-bg-circles {
+  position: absolute; inset: 0; pointer-events: none;
+}
+.circle {
+  position: absolute; border-radius: 50%;
+  background: radial-gradient(circle, rgba(14,165,233,0.12), transparent 70%);
+  animation: pulse 4s ease-in-out infinite;
+}
+.circle-1 { width:600px;height:600px;top:-200px;right:-100px; animation-delay:0s; }
+.circle-2 { width:400px;height:400px;bottom:-100px;left:-100px; animation-delay:2s; }
+@keyframes pulse { 0%,100%{transform:scale(1);opacity:0.6} 50%{transform:scale(1.1);opacity:1} }
+
+.login-card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 24px;
+  padding: 48px 44px;
+  width: 420px;
+  backdrop-filter: blur(20px);
+  position: relative; z-index:1;
+  box-shadow: 0 32px 80px rgba(0,0,0,0.5);
+}
+
+.login-logo { text-align:center; margin-bottom:32px; }
+.login-icon {
+  width: 72px; height: 72px; margin: 0 auto 16px;
+  background: linear-gradient(135deg, #0ea5e9, #06b6d4);
+  border-radius: 20px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 34px;
+  box-shadow: 0 8px 32px rgba(14,165,233,0.4);
+}
+.login-title { font-size: 24px; font-weight: 800; color: #fff; margin-bottom: 4px; }
+.login-sub { font-size: 13px; color: rgba(255,255,255,0.4); }
+
+.role-tabs { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:28px; }
+.role-tab {
+  padding: 10px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);
+  background: transparent; cursor:pointer; text-align:center;
+  transition: all 0.2s; color: rgba(255,255,255,0.5); font-family:inherit;
+}
+.role-tab .r-icon { font-size:20px; display:block; margin-bottom:4px; }
+.role-tab .r-name { font-size:11px; font-weight:600; }
+.role-tab.active { background: rgba(14,165,233,0.2); border-color: #0ea5e9; color: #38bdf8; }
+.role-tab:hover:not(.active) { background: rgba(255,255,255,0.05); }
+
+.lform-group { margin-bottom:18px; }
+.lform-label { font-size:11px; font-weight:700; color:rgba(255,255,255,0.4); letter-spacing:1px; text-transform:uppercase; margin-bottom:8px; display:block; }
+.lform-input {
+  width:100%; padding:13px 16px; border-radius:12px;
+  border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05);
+  color:#fff; font-family:inherit; font-size:14px; outline:none;
+  transition: border-color 0.2s, background 0.2s;
+}
+.lform-input:focus { border-color:#0ea5e9; background:rgba(14,165,233,0.08); }
+.lform-input::placeholder { color:rgba(255,255,255,0.2); }
+
+.login-btn {
+  width:100%; padding:14px; border-radius:12px; border:none;
+  background: linear-gradient(135deg, #0ea5e9, #0284c7);
+  color:#fff; font-family:inherit; font-size:15px; font-weight:700;
+  cursor:pointer; transition: all 0.2s; margin-top:8px;
+  box-shadow: 0 4px 20px rgba(14,165,233,0.35);
+}
+.login-btn:hover { transform:translateY(-2px); box-shadow: 0 8px 28px rgba(14,165,233,0.5); }
+.login-btn:active { transform:translateY(0); }
+
+.login-footer { text-align:center; margin-top:20px; font-size:12px; color:rgba(255,255,255,0.25); }
+
+/* ══════════════════════════════════
+   2. TAMPILAN WARGA (MOBILE)
+══════════════════════════════════ */
+.warga-view {
+  background: #e8f4fd;
+  align-items: center; justify-content: center; flex-direction: column;
+  padding: 24px;
+  gap: 20px;
+}
+
+.phone-frame {
+  width: 375px;
+  background: #fff;
+  border-radius: 40px;
+  overflow: hidden;
+  box-shadow: 0 40px 100px rgba(0,0,0,0.25), 0 0 0 8px #1e293b, 0 0 0 10px #334155;
+  height: 780px;
+  display: flex; flex-direction: column;
+  position: relative;
+}
+
+.phone-status {
+  background: #fff; padding: 12px 24px 8px;
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 11px; font-weight: 700; color: #1e293b; flex-shrink:0;
+}
+
+.mobile-app { flex:1; overflow-y:auto; display:flex; flex-direction:column; }
+.mobile-screen { display:none; flex-direction:column; height:100%; }
+.mobile-screen.active { display:flex; }
+
+/* Mobile Header */
+.m-header {
+  padding: 20px 20px 16px;
+  background: linear-gradient(135deg, #0c4a6e, #0ea5e9);
+  color: #fff; flex-shrink:0;
+}
+.m-header-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+.m-greeting { font-size:13px; opacity:0.8; }
+.m-name { font-size:18px; font-weight:800; }
+.m-avatar { width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:18px; }
+.m-notif-badge { position:relative; }
+.m-notif-dot { position:absolute;top:-2px;right:-2px;width:8px;height:8px;background:#ef4444;border-radius:50%;border:2px solid #0ea5e9; }
+
+/* Bill Card */
+.m-bill-card {
+  background: rgba(255,255,255,0.15); border-radius:16px; padding:16px;
+  backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,0.2);
+}
+.m-bill-label { font-size:11px; opacity:0.7; margin-bottom:4px; }
+.m-bill-amount { font-size:28px; font-weight:800; margin-bottom:8px; }
+.m-bill-row { display:flex; justify-content:space-between; font-size:12px; opacity:0.8; }
+.m-pay-btn {
+  background:#fff; color:#0ea5e9; border:none; border-radius:10px;
+  padding:10px 20px; font-family:inherit; font-weight:700; font-size:13px; cursor:pointer;
+  margin-top:12px; width:100%; transition:all 0.2s;
+}
+.m-pay-btn:hover { background:#e0f2fe; }
+
+/* Mobile Content */
+.m-content { flex:1; padding:16px; overflow-y:auto; background:#f0f9ff; }
+.m-section-title { font-size:13px; font-weight:700; color:#1e293b; margin-bottom:12px; }
+
+.m-menu-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:20px; }
+.m-menu-item { text-align:center; cursor:pointer; }
+.m-menu-icon {
+  width:52px; height:52px; border-radius:16px; margin:0 auto 6px;
+  display:flex; align-items:center; justify-content:center; font-size:22px;
+  transition: transform 0.15s;
+}
+.m-menu-icon:hover { transform:scale(0.93); }
+.m-menu-label { font-size:10px; font-weight:600; color:#475569; }
+
+.m-history-item {
+  background:#fff; border-radius:12px; padding:12px 14px; margin-bottom:8px;
+  display:flex; align-items:center; gap:12px; box-shadow:0 1px 4px rgba(0,0,0,0.06);
+}
+.m-hist-icon { width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0; }
+.m-hist-title { font-size:13px; font-weight:600; color:#1e293b; }
+.m-hist-sub { font-size:11px; color:#94a3b8; margin-top:1px; }
+.m-hist-amount { margin-left:auto; text-align:right; }
+.m-hist-val { font-size:13px; font-weight:700; }
+.m-hist-date { font-size:10px; color:#94a3b8; }
+
+/* Mobile tagihan detail screen */
+.m-tagihan-card {
+  background: linear-gradient(135deg,#0c4a6e,#0ea5e9);
+  border-radius:20px; padding:20px; color:#fff; margin-bottom:16px;
+}
+.m-tgh-no { font-size:10px;opacity:0.6;font-family:'DM Mono',monospace;margin-bottom:4px; }
+.m-tgh-name { font-size:16px;font-weight:800;margin-bottom:16px; }
+.m-tgh-row { display:flex;justify-content:space-between;font-size:12px;opacity:0.85;margin-bottom:6px; }
+.m-tgh-total { display:flex;justify-content:space-between;font-size:20px;font-weight:800;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.2); }
+.m-tgh-total span:last-child { color:#6ee7b7; }
+
+.m-detail-row { background:#fff;border-radius:12px;padding:14px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+.m-dr-label { font-size:11px;color:#94a3b8;margin-bottom:2px; }
+.m-dr-val { font-size:14px;font-weight:700;color:#1e293b; }
+
+/* Mobile Bottomnav */
+.m-bottomnav {
+  background:#fff; border-top:1px solid #e2e8f0;
+  display:grid; grid-template-columns:repeat(4,1fr);
+  padding:8px 0 12px; flex-shrink:0;
+}
+.m-nav-item { text-align:center; cursor:pointer; padding:4px; transition:all 0.15s; }
+.m-nav-item .m-nav-icon { font-size:20px; display:block; }
+.m-nav-item .m-nav-label { font-size:9px; font-weight:600; color:#94a3b8; margin-top:2px; }
+.m-nav-item.active .m-nav-label { color:#0ea5e9; }
+.m-nav-item.active .m-nav-icon { transform:scale(1.1); }
+
+/* Laporan screen */
+.m-usage-bar-wrap { background:#fff;border-radius:16px;padding:16px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+.m-bar-row { display:flex;align-items:center;gap:10px;margin-bottom:8px; }
+.m-bar-month { font-size:11px;font-weight:600;color:#64748b;width:28px; }
+.m-bar-outer { flex:1;height:8px;background:#e2e8f0;border-radius:4px;overflow:hidden; }
+.m-bar-inner { height:100%;border-radius:4px;background:linear-gradient(90deg,#0ea5e9,#06b6d4); }
+.m-bar-val { font-size:11px;font-weight:700;color:#0ea5e9;width:40px;text-align:right; }
+
+/* Lapor screen */
+.m-lapor-form { background:#fff;border-radius:16px;padding:16px;box-shadow:0 1px 4px rgba(0,0,0,0.06); }
+.m-lapor-input { width:100%;padding:10px 12px;border:1px solid #e2e8f0;border-radius:10px;font-family:inherit;font-size:13px;outline:none;margin-bottom:12px;color:#1e293b; }
+.m-lapor-input:focus { border-color:#0ea5e9; }
+.m-lapor-btn { width:100%;padding:13px;border:none;border-radius:12px;background:linear-gradient(135deg,#0ea5e9,#0284c7);color:#fff;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer; }
+
+/* Phone label */
+.phone-label {
+  text-align: center; font-size:13px; font-weight:600; color:rgba(255,255,255,0.5);
+  padding: 8px;
+}
+
+/* ══════════════════════════════════
+   3. TAMPILAN PETUGAS
+══════════════════════════════════ */
+.petugas-view {
+  background: #f0fdf4;
+  align-items:flex-start; justify-content:center;
+  padding: 24px; flex-direction:column;
+}
+
+.petugas-wrapper {
+  width: 100%; max-width: 480px; margin: 0 auto;
+}
+
+.p-header {
+  background: linear-gradient(135deg, #14532d, #16a34a);
+  border-radius: 20px; padding: 20px; color:#fff; margin-bottom:16px;
+  box-shadow: 0 8px 24px rgba(22,163,74,0.3);
+}
+.p-header-top { display:flex;align-items:center;justify-content:space-between;margin-bottom:16px; }
+.p-header h2 { font-size:20px;font-weight:800; }
+.p-header-sub { font-size:12px;opacity:0.7;margin-top:2px; }
+.p-badge { background:rgba(255,255,255,0.2);border-radius:20px;padding:5px 12px;font-size:12px;font-weight:700; }
+.p-stats { display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:4px; }
+.p-stat { background:rgba(255,255,255,0.12);border-radius:12px;padding:10px;text-align:center; }
+.p-stat-val { font-size:22px;font-weight:800; }
+.p-stat-lbl { font-size:10px;opacity:0.7; }
+
+.p-section { margin-bottom:14px; }
+.p-section-title { font-size:13px;font-weight:700;color:#166534;margin-bottom:10px;display:flex;align-items:center;gap:6px; }
+
+.p-customer-card {
+  background:#fff;border-radius:16px;padding:16px;margin-bottom:10px;
+  box-shadow:0 2px 8px rgba(0,0,0,0.06);
+  border-left: 4px solid transparent;
+  transition: all 0.15s; cursor:pointer;
+}
+.p-customer-card:hover { transform:translateX(4px);box-shadow:0 4px 16px rgba(0,0,0,0.1); }
+.p-customer-card.done { border-left-color:#16a34a; }
+.p-customer-card.pending { border-left-color:#f59e0b; }
+.p-card-top { display:flex;align-items:center;justify-content:space-between;margin-bottom:8px; }
+.p-card-name { font-size:14px;font-weight:700;color:#1e293b; }
+.p-card-no { font-size:11px;color:#94a3b8;font-family:'DM Mono',monospace; }
+.p-card-addr { font-size:12px;color:#64748b;margin-bottom:8px; }
+.p-meter-row { display:flex;align-items:center;gap:8px; }
+.p-meter-prev { background:#f0fdf4;border-radius:8px;padding:6px 10px;text-align:center;flex:1; }
+.p-meter-arrow { color:#16a34a;font-size:18px;font-weight:700; }
+.p-meter-curr { background:#dcfce7;border-radius:8px;padding:6px 10px;text-align:center;flex:1; }
+.p-meter-label { font-size:9px;color:#64748b;margin-bottom:2px; }
+.p-meter-val { font-size:16px;font-weight:800;font-family:'DM Mono',monospace;color:#16a34a; }
+.p-meter-val.empty { color:#d1d5db; }
+.p-usage-chip { margin-left:auto;background:#dcfce7;color:#16a34a;border-radius:20px;padding:4px 10px;font-size:11px;font-weight:700; }
+
+.p-input-btn {
+  width:100%;padding:10px;border:1px dashed #d1d5db;border-radius:10px;
+  background:transparent;font-family:inherit;font-size:13px;color:#94a3b8;cursor:pointer;
+  transition:all 0.15s;
+}
+.p-input-btn:hover { border-color:#16a34a;color:#16a34a;background:#f0fdf4; }
+
+/* Inline meter input */
+.p-inline-input { display:none;background:#f0fdf4;border-radius:12px;padding:12px;margin-top:10px; }
+.p-inline-input.open { display:block; }
+.p-input-row { display:flex;gap:8px;align-items:center; }
+.p-field { flex:1;padding:10px;border:1px solid #bbf7d0;border-radius:8px;font-family:'DM Mono',monospace;font-size:16px;font-weight:700;color:#1e293b;outline:none;text-align:center; }
+.p-save-btn { padding:10px 16px;border:none;border-radius:8px;background:#16a34a;color:#fff;font-family:inherit;font-weight:700;cursor:pointer;font-size:13px; }
+.p-foto-btn { padding:10px;border:1px solid #bbf7d0;border-radius:8px;background:#fff;cursor:pointer;font-size:16px; }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: #1e293b; color: #fff; padding: 12px 24px; border-radius: 12px;
+  font-size: 13px; font-weight: 600; z-index: 99999; display:none;
+  white-space:nowrap; box-shadow:0 8px 32px rgba(0,0,0,0.3);
+  animation: toastIn 0.2s ease;
+}
+.toast.show { display:block; }
+@keyframes toastIn { from{transform:translateX(-50%) translateY(20px);opacity:0} to{transform:translateX(-50%) translateY(0);opacity:1} }
+</style>
+</head>
+<body>
+
+<!-- TOP SWITCHER -->
+<div class="switcher">
+  <div class="switcher-logo">💧 PAMSIMAS</div>
+  <button class="sw-btn active" onclick="switchView('login',this)">🔐 Login <span class="sw-badge">3 role</span></button>
+  <button class="sw-btn" onclick="switchView('warga',this)">📱 Warga <span class="sw-badge">Mobile</span></button>
+  <button class="sw-btn" onclick="switchView('petugas',this)">🔢 Petugas <span class="sw-badge">Lapangan</span></button>
+</div>
+
+<div class="view-container">
+
+<!-- ══════ VIEW 1: LOGIN ══════ -->
+<div class="view active login-view" id="view-login">
+  <div class="login-bg-circles">
+    <div class="circle circle-1"></div>
+    <div class="circle circle-2"></div>
+  </div>
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-icon">💧</div>
+      <div class="login-title">PAMSIMAS</div>
+      <div class="login-sub">Sistem Informasi Air Bersih Masyarakat</div>
+    </div>
+
+    <div class="role-tabs">
+      <button class="role-tab active" onclick="selectRole(this,'Admin')">
+        <span class="r-icon">👑</span>
+        <span class="r-name">Admin</span>
+      </button>
+      <button class="role-tab" onclick="selectRole(this,'Petugas')">
+        <span class="r-icon">🔧</span>
+        <span class="r-name">Petugas</span>
+      </button>
+      <button class="role-tab" onclick="selectRole(this,'Warga')">
+        <span class="r-icon">🏠</span>
+        <span class="r-name">Warga</span>
+      </button>
+    </div>
+
+    <div class="lform-group">
+      <label class="lform-label">Email / No. Sambungan</label>
+      <input class="lform-input" type="text" id="loginUser" placeholder="Masukkan email atau no sambungan" value="admin@pamsimas.id">
+    </div>
+    <div class="lform-group">
+      <label class="lform-label">Password</label>
+      <input class="lform-input" type="password" placeholder="••••••••" value="password123">
+    </div>
+
+    <button class="login-btn" onclick="doLogin()">Masuk ke Sistem →</button>
+    <div class="login-footer">
+      Lupa password? <span style="color:#38bdf8;cursor:pointer">Reset di sini</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ VIEW 2: WARGA MOBILE ══════ -->
+<div class="view warga-view" id="view-warga">
+
+  <div class="phone-frame">
+    <div class="phone-status">
+      <span>09:41</span>
+      <span>📶 🔋</span>
+    </div>
+
+    <div class="mobile-app">
+
+      <!-- SCREEN: HOME -->
+      <div class="mobile-screen active" id="msc-home">
+        <div class="m-header">
+          <div class="m-header-top">
+            <div>
+              <div class="m-greeting">Selamat pagi, 👋</div>
+              <div class="m-name">Budi Santoso</div>
+            </div>
+            <div class="m-avatar m-notif-badge" onclick="mScreen('notif')">🔔<div class="m-notif-dot"></div></div>
+          </div>
+          <div class="m-bill-card">
+            <div class="m-bill-label">Tagihan bulan ini · Jun 2025</div>
+            <div class="m-bill-amount">Rp 87.500</div>
+            <div class="m-bill-row">
+              <span>Pemakaian: 18 m³</span>
+              <span>Jatuh tempo: 30 Jun</span>
+            </div>
+            <button class="m-pay-btn" onclick="mScreen('tagihan')">Lihat & Bayar →</button>
+          </div>
+        </div>
+
+        <div class="m-content">
+          <div class="m-section-title">Menu Utama</div>
+          <div class="m-menu-grid">
+            <div class="m-menu-item" onclick="mScreen('tagihan')">
+              <div class="m-menu-icon" style="background:#dbeafe">🧾</div>
+              <div class="m-menu-label">Tagihan</div>
+            </div>
+            <div class="m-menu-item" onclick="mScreen('riwayat')">
+              <div class="m-menu-icon" style="background:#dcfce7">💳</div>
+              <div class="m-menu-label">Riwayat</div>
+            </div>
+            <div class="m-menu-item" onclick="mScreen('pemakaian')">
+              <div class="m-menu-icon" style="background:#fef9c3">💧</div>
+              <div class="m-menu-label">Pemakaian</div>
+            </div>
+            <div class="m-menu-item" onclick="mScreen('lapor')">
+              <div class="m-menu-icon" style="background:#fee2e2">📢</div>
+              <div class="m-menu-label">Lapor</div>
+            </div>
+          </div>
+
+          <div class="m-section-title">Transaksi Terakhir</div>
+          <div class="m-history-item">
+            <div class="m-hist-icon" style="background:#dcfce7">✅</div>
+            <div>
+              <div class="m-hist-title">Pembayaran Mei 2025</div>
+              <div class="m-hist-sub">Lunas · Tunai</div>
+            </div>
+            <div class="m-hist-amount">
+              <div class="m-hist-val" style="color:#16a34a">Rp 74.000</div>
+              <div class="m-hist-date">01 Mei 2025</div>
+            </div>
+          </div>
+          <div class="m-history-item">
+            <div class="m-hist-icon" style="background:#dcfce7">✅</div>
+            <div>
+              <div class="m-hist-title">Pembayaran Apr 2025</div>
+              <div class="m-hist-sub">Lunas · Tunai</div>
+            </div>
+            <div class="m-hist-amount">
+              <div class="m-hist-val" style="color:#16a34a">Rp 81.000</div>
+              <div class="m-hist-date">02 Apr 2025</div>
+            </div>
+          </div>
+          <div class="m-history-item">
+            <div class="m-hist-icon" style="background:#fef3c7">⚠️</div>
+            <div>
+              <div class="m-hist-title">Tagihan Jun 2025</div>
+              <div class="m-hist-sub">Belum Dibayar</div>
+            </div>
+            <div class="m-hist-amount">
+              <div class="m-hist-val" style="color:#f59e0b">Rp 87.500</div>
+              <div class="m-hist-date">Jatuh tempo 30 Jun</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="m-bottomnav">
+          <div class="m-nav-item active" onclick="mScreen('home')"><span class="m-nav-icon">🏠</span><span class="m-nav-label">Beranda</span></div>
+          <div class="m-nav-item" onclick="mScreen('tagihan')"><span class="m-nav-icon">🧾</span><span class="m-nav-label">Tagihan</span></div>
+          <div class="m-nav-item" onclick="mScreen('pemakaian')"><span class="m-nav-icon">💧</span><span class="m-nav-label">Pemakaian</span></div>
+          <div class="m-nav-item" onclick="mScreen('profil')"><span class="m-nav-icon">👤</span><span class="m-nav-label">Profil</span></div>
+        </div>
+      </div>
+
+      <!-- SCREEN: TAGIHAN -->
+      <div class="mobile-screen" id="msc-tagihan">
+        <div class="m-header" style="padding-bottom:20px">
+          <div class="m-header-top">
+            <div style="display:flex;align-items:center;gap:10px">
+              <button onclick="mScreen('home')" style="background:rgba(255,255,255,0.2);border:none;border-radius:8px;padding:6px 10px;color:#fff;cursor:pointer;font-size:14px">←</button>
+              <div class="m-name" style="font-size:16px">Detail Tagihan</div>
+            </div>
+          </div>
+        </div>
+        <div class="m-content">
+          <div class="m-tagihan-card">
+            <div class="m-tgh-no">TGH-2506-001</div>
+            <div class="m-tgh-name">Budi Santoso · PSM-001</div>
+            <div class="m-tgh-row"><span>Pemakaian (18 m³ × Rp 2.000)</span><span>Rp 36.000</span></div>
+            <div class="m-tgh-row"><span>Biaya Abodemen</span><span>Rp 5.000</span></div>
+            <div class="m-tgh-row"><span>Biaya Admin</span><span>Rp 2.500</span></div>
+            <div class="m-tgh-total"><span>Total</span><span>Rp 87.500</span></div>
+          </div>
+          <div class="m-detail-row"><div class="m-dr-label">Periode</div><div class="m-dr-val">Juni 2025</div></div>
+          <div class="m-detail-row"><div class="m-dr-label">Jatuh Tempo</div><div class="m-dr-val" style="color:#ef4444">30 Juni 2025</div></div>
+          <div class="m-detail-row"><div class="m-dr-label">Status</div><div class="m-dr-val"><span style="background:#fef3c7;color:#d97706;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600">Belum Dibayar</span></div></div>
+          <div class="m-detail-row"><div class="m-dr-label">Meteran Awal</div><div class="m-dr-val" style="font-family:'DM Mono',monospace">00842 m³</div></div>
+          <div class="m-detail-row"><div class="m-dr-label">Meteran Akhir</div><div class="m-dr-val" style="font-family:'DM Mono',monospace">00860 m³</div></div>
+          <button class="m-pay-btn" style="background:linear-gradient(135deg,#0ea5e9,#0284c7);color:#fff;margin-top:8px;padding:14px;border-radius:14px;font-size:15px" onclick="showToast('💳 Hubungi petugas untuk pembayaran')">
+            💳 Bayar Sekarang
+          </button>
+        </div>
+        <div class="m-bottomnav">
+          <div class="m-nav-item" onclick="mScreen('home')"><span class="m-nav-icon">🏠</span><span class="m-nav-label">Beranda</span></div>
+          <div class="m-nav-item active" onclick="mScreen('tagihan')"><span class="m-nav-icon">🧾</span><span class="m-nav-label">Tagihan</span></div>
+          <div class="m-nav-item" onclick="mScreen('pemakaian')"><span class="m-nav-icon">💧</span><span class="m-nav-label">Pemakaian</span></div>
+          <div class="m-nav-item" onclick="mScreen('profil')"><span class="m-nav-icon">👤</span><span class="m-nav-label">Profil</span></div>
+        </div>
+      </div>
+
+      <!-- SCREEN: PEMAKAIAN -->
+      <div class="mobile-screen" id="msc-pemakaian">
+        <div class="m-header" style="padding-bottom:20px">
+          <div class="m-header-top">
+            <div style="display:flex;align-items:center;gap:10px">
+              <button onclick="mScreen('home')" style="background:rgba(255,255,255,0.2);border:none;border-radius:8px;padding:6px 10px;color:#fff;cursor:pointer;font-size:14px">←</button>
+              <div class="m-name" style="font-size:16px">Grafik Pemakaian</div>
+            </div>
+          </div>
+        </div>
+        <div class="m-content">
+          <div class="m-section-title">Pemakaian 6 Bulan Terakhir</div>
+          <div class="m-usage-bar-wrap">
+            <div class="m-bar-row"><span class="m-bar-month">Jan</span><div class="m-bar-outer"><div class="m-bar-inner" style="width:70%"></div></div><span class="m-bar-val">14 m³</span></div>
+            <div class="m-bar-row"><span class="m-bar-month">Feb</span><div class="m-bar-outer"><div class="m-bar-inner" style="width:85%"></div></div><span class="m-bar-val">17 m³</span></div>
+            <div class="m-bar-row"><span class="m-bar-month">Mar</span><div class="m-bar-outer"><div class="m-bar-inner" style="width:60%"></div></div><span class="m-bar-val">12 m³</span></div>
+            <div class="m-bar-row"><span class="m-bar-month">Apr</span><div class="m-bar-outer"><div class="m-bar-inner" style="width:80%"></div></div><span class="m-bar-val">16 m³</span></div>
+            <div class="m-bar-row"><span class="m-bar-month">Mei</span><div class="m-bar-outer"><div class="m-bar-inner" style="width:65%"></div></div><span class="m-bar-val">13 m³</span></div>
+            <div class="m-bar-row"><span class="m-bar-month">Jun</span><div class="m-bar-outer"><div class="m-bar-inner" style="width:90%;background:linear-gradient(90deg,#f59e0b,#fbbf24)"></div></div><span class="m-bar-val" style="color:#f59e0b">18 m³</span></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="m-detail-row" style="text-align:center"><div class="m-dr-label">Rata-rata</div><div class="m-dr-val" style="color:#0ea5e9">15 m³</div></div>
+            <div class="m-detail-row" style="text-align:center"><div class="m-dr-label">Bulan Ini</div><div class="m-dr-val" style="color:#f59e0b">18 m³ ↑</div></div>
+          </div>
+        </div>
+        <div class="m-bottomnav">
+          <div class="m-nav-item" onclick="mScreen('home')"><span class="m-nav-icon">🏠</span><span class="m-nav-label">Beranda</span></div>
+          <div class="m-nav-item" onclick="mScreen('tagihan')"><span class="m-nav-icon">🧾</span><span class="m-nav-label">Tagihan</span></div>
+          <div class="m-nav-item active"><span class="m-nav-icon">💧</span><span class="m-nav-label">Pemakaian</span></div>
+          <div class="m-nav-item" onclick="mScreen('profil')"><span class="m-nav-icon">👤</span><span class="m-nav-label">Profil</span></div>
+        </div>
+      </div>
+
+      <!-- SCREEN: LAPOR -->
+      <div class="mobile-screen" id="msc-lapor">
+        <div class="m-header" style="padding-bottom:20px">
+          <div class="m-header-top">
+            <div style="display:flex;align-items:center;gap:10px">
+              <button onclick="mScreen('home')" style="background:rgba(255,255,255,0.2);border:none;border-radius:8px;padding:6px 10px;color:#fff;cursor:pointer;font-size:14px">←</button>
+              <div class="m-name" style="font-size:16px">Laporkan Masalah</div>
+            </div>
+          </div>
+        </div>
+        <div class="m-content">
+          <div class="m-section-title">Kategori Masalah</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+            <div onclick="selectKategori(this)" style="background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:14px;text-align:center;cursor:pointer;transition:all 0.15s">
+              <div style="font-size:24px;margin-bottom:4px">🚿</div>
+              <div style="font-size:12px;font-weight:600;color:#475569">Air Tidak Mengalir</div>
+            </div>
+            <div onclick="selectKategori(this)" style="background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:14px;text-align:center;cursor:pointer;transition:all 0.15s">
+              <div style="font-size:24px;margin-bottom:4px">💦</div>
+              <div style="font-size:12px;font-weight:600;color:#475569">Kebocoran Pipa</div>
+            </div>
+            <div onclick="selectKategori(this)" style="background:#fff;border:2px solid #0ea5e9;border-radius:14px;padding:14px;text-align:center;cursor:pointer;background:#eff6ff">
+              <div style="font-size:24px;margin-bottom:4px">🔢</div>
+              <div style="font-size:12px;font-weight:600;color:#0ea5e9">Meteran Rusak</div>
+            </div>
+            <div onclick="selectKategori(this)" style="background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:14px;text-align:center;cursor:pointer;transition:all 0.15s">
+              <div style="font-size:24px;margin-bottom:4px">⚗️</div>
+              <div style="font-size:12px;font-weight:600;color:#475569">Air Keruh / Bau</div>
+            </div>
+          </div>
+          <div class="m-lapor-form">
+            <div style="font-size:12px;font-weight:700;color:#64748b;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px">Deskripsi Masalah</div>
+            <textarea class="m-lapor-input" rows="3" placeholder="Ceritakan masalah yang Anda alami..."></textarea>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+              <button style="padding:10px;border:1px dashed #d1d5db;border-radius:10px;background:#fff;font-family:inherit;font-size:12px;cursor:pointer;color:#64748b">📷 Foto</button>
+              <button style="padding:10px;border:1px dashed #d1d5db;border-radius:10px;background:#fff;font-family:inherit;font-size:12px;cursor:pointer;color:#64748b">📍 Lokasi GPS</button>
+            </div>
+            <button class="m-lapor-btn" onclick="showToast('✅ Laporan berhasil dikirim!')">📤 Kirim Laporan</button>
+          </div>
+        </div>
+        <div class="m-bottomnav">
+          <div class="m-nav-item" onclick="mScreen('home')"><span class="m-nav-icon">🏠</span><span class="m-nav-label">Beranda</span></div>
+          <div class="m-nav-item" onclick="mScreen('tagihan')"><span class="m-nav-icon">🧾</span><span class="m-nav-label">Tagihan</span></div>
+          <div class="m-nav-item" onclick="mScreen('pemakaian')"><span class="m-nav-icon">💧</span><span class="m-nav-label">Pemakaian</span></div>
+          <div class="m-nav-item active"><span class="m-nav-icon">👤</span><span class="m-nav-label">Profil</span></div>
+        </div>
+      </div>
+
+      <!-- SCREEN: PROFIL -->
+      <div class="mobile-screen" id="msc-profil">
+        <div class="m-header" style="padding-bottom:20px">
+          <div style="text-align:center">
+            <div style="width:64px;height:64px;background:rgba(255,255,255,0.2);border-radius:50%;margin:0 auto 10px;font-size:32px;display:flex;align-items:center;justify-content:center">👤</div>
+            <div class="m-name">Budi Santoso</div>
+            <div class="m-greeting">PSM-001 · Zona A</div>
+          </div>
+        </div>
+        <div class="m-content">
+          <div class="m-detail-row"><div class="m-dr-label">NIK</div><div class="m-dr-val" style="font-family:'DM Mono',monospace">1471234567890001</div></div>
+          <div class="m-detail-row"><div class="m-dr-label">Alamat</div><div class="m-dr-val">Jl. Merdeka No.12, RT 03/RW 01</div></div>
+          <div class="m-detail-row"><div class="m-dr-label">No. Telepon</div><div class="m-dr-val">0812-1111-1111</div></div>
+          <div class="m-detail-row"><div class="m-dr-label">Golongan</div><div class="m-dr-val">Golongan II - Rumah Tangga</div></div>
+          <div class="m-detail-row"><div class="m-dr-label">Tanggal Daftar</div><div class="m-dr-val">15 Januari 2020</div></div>
+          <button style="width:100%;padding:13px;border:1px solid #fecaca;border-radius:12px;background:#fff;color:#ef4444;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;margin-top:8px" onclick="showToast('👋 Keluar dari akun...')">
+            Keluar
+          </button>
+        </div>
+        <div class="m-bottomnav">
+          <div class="m-nav-item" onclick="mScreen('home')"><span class="m-nav-icon">🏠</span><span class="m-nav-label">Beranda</span></div>
+          <div class="m-nav-item" onclick="mScreen('tagihan')"><span class="m-nav-icon">🧾</span><span class="m-nav-label">Tagihan</span></div>
+          <div class="m-nav-item" onclick="mScreen('pemakaian')"><span class="m-nav-icon">💧</span><span class="m-nav-label">Pemakaian</span></div>
+          <div class="m-nav-item active"><span class="m-nav-icon">👤</span><span class="m-nav-label">Profil</span></div>
+        </div>
+      </div>
+
+      <!-- SCREEN: RIWAYAT -->
+      <div class="mobile-screen" id="msc-riwayat">
+        <div class="m-header" style="padding-bottom:20px">
+          <div class="m-header-top">
+            <div style="display:flex;align-items:center;gap:10px">
+              <button onclick="mScreen('home')" style="background:rgba(255,255,255,0.2);border:none;border-radius:8px;padding:6px 10px;color:#fff;cursor:pointer;font-size:14px">←</button>
+              <div class="m-name" style="font-size:16px">Riwayat Pembayaran</div>
+            </div>
+          </div>
+        </div>
+        <div class="m-content">
+          <div class="m-section-title">2025</div>
+          <div class="m-history-item"><div class="m-hist-icon" style="background:#fef3c7">⏳</div><div><div class="m-hist-title">Juni 2025</div><div class="m-hist-sub">Belum Dibayar · 18 m³</div></div><div class="m-hist-amount"><div class="m-hist-val" style="color:#f59e0b">Rp 87.500</div><div class="m-hist-date">Jatuh tempo 30 Jun</div></div></div>
+          <div class="m-history-item"><div class="m-hist-icon" style="background:#dcfce7">✅</div><div><div class="m-hist-title">Mei 2025</div><div class="m-hist-sub">Lunas · 13 m³</div></div><div class="m-hist-amount"><div class="m-hist-val" style="color:#16a34a">Rp 74.000</div><div class="m-hist-date">01 Mei 2025</div></div></div>
+          <div class="m-history-item"><div class="m-hist-icon" style="background:#dcfce7">✅</div><div><div class="m-hist-title">April 2025</div><div class="m-hist-sub">Lunas · 16 m³</div></div><div class="m-hist-amount"><div class="m-hist-val" style="color:#16a34a">Rp 81.000</div><div class="m-hist-date">02 Apr 2025</div></div></div>
+          <div class="m-history-item"><div class="m-hist-icon" style="background:#dcfce7">✅</div><div><div class="m-hist-title">Maret 2025</div><div class="m-hist-sub">Lunas · 12 m³</div></div><div class="m-hist-amount"><div class="m-hist-val" style="color:#16a34a">Rp 69.000</div><div class="m-hist-date">28 Mar 2025</div></div></div>
+          <div class="m-history-item"><div class="m-hist-icon" style="background:#dcfce7">✅</div><div><div class="m-hist-title">Februari 2025</div><div class="m-hist-sub">Lunas · 17 m³</div></div><div class="m-hist-amount"><div class="m-hist-val" style="color:#16a34a">Rp 84.000</div><div class="m-hist-date">03 Feb 2025</div></div></div>
+        </div>
+        <div class="m-bottomnav">
+          <div class="m-nav-item" onclick="mScreen('home')"><span class="m-nav-icon">🏠</span><span class="m-nav-label">Beranda</span></div>
+          <div class="m-nav-item active"><span class="m-nav-icon">🧾</span><span class="m-nav-label">Tagihan</span></div>
+          <div class="m-nav-item" onclick="mScreen('pemakaian')"><span class="m-nav-icon">💧</span><span class="m-nav-label">Pemakaian</span></div>
+          <div class="m-nav-item" onclick="mScreen('profil')"><span class="m-nav-icon">👤</span><span class="m-nav-label">Profil</span></div>
+        </div>
+      </div>
+
+      <!-- SCREEN: NOTIF -->
+      <div class="mobile-screen" id="msc-notif">
+        <div class="m-header" style="padding-bottom:20px">
+          <div class="m-header-top">
+            <div style="display:flex;align-items:center;gap:10px">
+              <button onclick="mScreen('home')" style="background:rgba(255,255,255,0.2);border:none;border-radius:8px;padding:6px 10px;color:#fff;cursor:pointer;font-size:14px">←</button>
+              <div class="m-name" style="font-size:16px">Notifikasi</div>
+            </div>
+          </div>
+        </div>
+        <div class="m-content">
+          <div class="m-history-item"><div class="m-hist-icon" style="background:#fef3c7;font-size:20px">🧾</div><div><div class="m-hist-title">Tagihan Juni 2025 Telah Dibuat</div><div class="m-hist-sub">Silakan bayar sebelum 30 Juni 2025</div><div class="m-hist-date" style="margin-top:4px">2 jam lalu</div></div></div>
+          <div class="m-history-item"><div class="m-hist-icon" style="background:#dcfce7;font-size:20px">✅</div><div><div class="m-hist-title">Laporan #LPR-003 Selesai</div><div class="m-hist-sub">Meteran rusak Anda telah diperbaiki</div><div class="m-hist-date" style="margin-top:4px">1 hari lalu</div></div></div>
+          <div class="m-history-item"><div class="m-hist-icon" style="background:#dbeafe;font-size:20px">📢</div><div><div class="m-hist-title">Pengumuman Pengelola</div><div class="m-hist-sub">Pemeliharaan jaringan 5 Jun pukul 08.00–12.00</div><div class="m-hist-date" style="margin-top:4px">3 hari lalu</div></div></div>
+        </div>
+        <div class="m-bottomnav">
+          <div class="m-nav-item" onclick="mScreen('home')"><span class="m-nav-icon">🏠</span><span class="m-nav-label">Beranda</span></div>
+          <div class="m-nav-item" onclick="mScreen('tagihan')"><span class="m-nav-icon">🧾</span><span class="m-nav-label">Tagihan</span></div>
+          <div class="m-nav-item" onclick="mScreen('pemakaian')"><span class="m-nav-icon">💧</span><span class="m-nav-label">Pemakaian</span></div>
+          <div class="m-nav-item" onclick="mScreen('profil')"><span class="m-nav-icon">👤</span><span class="m-nav-label">Profil</span></div>
+        </div>
+      </div>
+
+    </div><!-- /mobile-app -->
+  </div><!-- /phone-frame -->
+  <div class="phone-label">📱 Klik menu untuk navigasi antar halaman</div>
+</div>
+
+<!-- ══════ VIEW 3: PETUGAS ══════ -->
+<div class="view petugas-view" id="view-petugas">
+  <div class="petugas-wrapper">
+    <div class="p-header">
+      <div class="p-header-top">
+        <div>
+          <div style="font-size:12px;opacity:0.7">Selamat datang,</div>
+          <h2>Ahmad Petugas</h2>
+          <div class="p-header-sub">Zona A — Baca Meteran Juni 2025</div>
+        </div>
+        <div class="p-badge">06:45 🌅</div>
+      </div>
+      <div class="p-stats">
+        <div class="p-stat"><div class="p-stat-val">82</div><div class="p-stat-lbl">Total</div></div>
+        <div class="p-stat"><div class="p-stat-val" style="color:#86efac">58</div><div class="p-stat-lbl">Selesai</div></div>
+        <div class="p-stat"><div class="p-stat-val" style="color:#fde68a">24</div><div class="p-stat-lbl">Tersisa</div></div>
+      </div>
+    </div>
+
+    <!-- Progress bar -->
+    <div style="background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,0.06)">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:12px;font-weight:600;color:#64748b">
+        <span>Progress Hari Ini</span><span style="color:#16a34a">70.7%</span>
+      </div>
+      <div style="background:#e2e8f0;border-radius:20px;height:10px;overflow:hidden">
+        <div style="background:linear-gradient(90deg,#16a34a,#4ade80);width:70.7%;height:100%;border-radius:20px;transition:width 0.5s"></div>
+      </div>
+    </div>
+
+    <div class="p-section">
+      <div class="p-section-title">⏳ Belum Dibaca</div>
+
+      <!-- Card 1: Belum -->
+      <div class="p-customer-card pending" id="pcard-1">
+        <div class="p-card-top">
+          <div>
+            <div class="p-card-name">Dewi Lestari</div>
+            <div class="p-card-no">PSM-004</div>
+          </div>
+          <span style="background:#fef3c7;color:#d97706;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700">Belum</span>
+        </div>
+        <div class="p-card-addr">📍 Jl. Kenanga No.8, RT 02/RW 01</div>
+        <div class="p-meter-row">
+          <div class="p-meter-prev"><div class="p-meter-label">Bulan Lalu</div><div class="p-meter-val">00671</div></div>
+          <div class="p-meter-arrow">→</div>
+          <div class="p-meter-curr"><div class="p-meter-label">Sekarang</div><div class="p-meter-val empty">-----</div></div>
+        </div>
+        <div style="margin-top:10px">
+          <button class="p-input-btn" onclick="toggleInput('input-1','pcard-1')">+ Input Angka Meteran</button>
+          <div class="p-inline-input" id="input-1">
+            <div style="font-size:12px;font-weight:600;color:#166534;margin-bottom:8px">Masukkan angka meteran sekarang:</div>
+            <div class="p-input-row">
+              <input type="number" class="p-field" id="field-1" placeholder="00000" oninput="calcPetugas('field-1','671','usage-1')">
+              <button class="p-foto-btn" onclick="showToast('📷 Kamera dibuka...')">📷</button>
+              <button class="p-save-btn" onclick="savePetugas('pcard-1','field-1','curr-disp-1','usage-disp-1')">Simpan</button>
+            </div>
+            <div id="usage-1" style="margin-top:8px;font-size:13px;font-weight:700;color:#16a34a;display:none"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Belum -->
+      <div class="p-customer-card pending" id="pcard-2">
+        <div class="p-card-top">
+          <div>
+            <div class="p-card-name">Maya Putri</div>
+            <div class="p-card-no">PSM-008</div>
+          </div>
+          <span style="background:#fef3c7;color:#d97706;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700">Belum</span>
+        </div>
+        <div class="p-card-addr">📍 Jl. Melati No.3, RT 04/RW 02</div>
+        <div class="p-meter-row">
+          <div class="p-meter-prev"><div class="p-meter-label">Bulan Lalu</div><div class="p-meter-val">00920</div></div>
+          <div class="p-meter-arrow">→</div>
+          <div class="p-meter-curr"><div class="p-meter-label">Sekarang</div><div class="p-meter-val empty">-----</div></div>
+        </div>
+        <div style="margin-top:10px">
+          <button class="p-input-btn" onclick="toggleInput('input-2','pcard-2')">+ Input Angka Meteran</button>
+          <div class="p-inline-input" id="input-2">
+            <div style="font-size:12px;font-weight:600;color:#166534;margin-bottom:8px">Masukkan angka meteran sekarang:</div>
+            <div class="p-input-row">
+              <input type="number" class="p-field" id="field-2" placeholder="00000" oninput="calcPetugas('field-2','920','usage-2')">
+              <button class="p-foto-btn" onclick="showToast('📷 Kamera dibuka...')">📷</button>
+              <button class="p-save-btn" onclick="savePetugas('pcard-2','field-2','curr-disp-2','usage-disp-2')">Simpan</button>
+            </div>
+            <div id="usage-2" style="margin-top:8px;font-size:13px;font-weight:700;color:#16a34a;display:none"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="p-section">
+      <div class="p-section-title">✅ Sudah Dibaca Hari Ini</div>
+
+      <!-- Card 3: Done -->
+      <div class="p-customer-card done">
+        <div class="p-card-top">
+          <div>
+            <div class="p-card-name">Budi Santoso</div>
+            <div class="p-card-no">PSM-001</div>
+          </div>
+          <span style="background:#dcfce7;color:#16a34a;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700">✓ Selesai</span>
+        </div>
+        <div class="p-card-addr">📍 Jl. Merdeka No.12, RT 03/RW 01</div>
+        <div class="p-meter-row">
+          <div class="p-meter-prev"><div class="p-meter-label">Bulan Lalu</div><div class="p-meter-val" style="color:#64748b">00842</div></div>
+          <div class="p-meter-arrow">→</div>
+          <div class="p-meter-curr"><div class="p-meter-label">Sekarang</div><div class="p-meter-val">00860</div></div>
+          <div class="p-usage-chip">+18 m³</div>
+        </div>
+      </div>
+
+      <!-- Card 4: Done -->
+      <div class="p-customer-card done">
+        <div class="p-card-top">
+          <div>
+            <div class="p-card-name">Siti Rahayu</div>
+            <div class="p-card-no">PSM-002</div>
+          </div>
+          <span style="background:#dcfce7;color:#16a34a;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700">✓ Selesai</span>
+        </div>
+        <div class="p-card-addr">📍 Jl. Flamboyan No.5, RT 01/RW 03</div>
+        <div class="p-meter-row">
+          <div class="p-meter-prev"><div class="p-meter-label">Bulan Lalu</div><div class="p-meter-val" style="color:#64748b">01240</div></div>
+          <div class="p-meter-arrow">→</div>
+          <div class="p-meter-curr"><div class="p-meter-label">Sekarang</div><div class="p-meter-val">01264</div></div>
+          <div class="p-usage-chip">+24 m³</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center;padding:20px;color:#94a3b8;font-size:13px">
+      Menampilkan 4 dari 82 pelanggan Zona A
+    </div>
+  </div>
+</div>
+
+</div><!-- /view-container -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+function switchView(id, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  document.querySelectorAll('.sw-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function selectRole(el, role) {
+  document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  const map = { Admin:'admin@pamsimas.id', Petugas:'petugas@pamsimas.id', Warga:'PSM-001' };
+  document.getElementById('loginUser').value = map[role];
+}
+
+function doLogin() {
+  const role = document.querySelector('.role-tab.active .r-name').textContent;
+  showToast('✅ Login sebagai ' + role + ' berhasil!');
+  setTimeout(() => {
+    if (role === 'Warga') switchView('warga', document.querySelector('.sw-btn:nth-child(3)'));
+    else if (role === 'Petugas') switchView('petugas', document.querySelector('.sw-btn:nth-child(4)'));
+  }, 1000);
+}
+
+// Mobile screens
+function mScreen(name) {
+  document.querySelectorAll('.mobile-screen').forEach(s => s.classList.remove('active'));
+  const sc = document.getElementById('msc-'+name);
+  if (sc) sc.classList.add('active');
+}
+
+function selectKategori(el) {
+  el.parentElement.querySelectorAll('div').forEach(d => {
+    d.style.border = '2px solid #e2e8f0';
+    d.style.background = '#fff';
+    d.querySelector('div:last-child').style.color = '#475569';
+  });
+  el.style.border = '2px solid #0ea5e9';
+  el.style.background = '#eff6ff';
+  el.querySelector('div:last-child').style.color = '#0ea5e9';
+}
+
+// Petugas functions
+function toggleInput(inputId, cardId) {
+  const inp = document.getElementById(inputId);
+  inp.classList.toggle('open');
+  if (inp.classList.contains('open')) {
+    document.getElementById(inputId.replace('input','field')).focus();
+  }
+}
+
+function calcPetugas(fieldId, prev, usageId) {
+  const val = parseInt(document.getElementById(fieldId).value);
+  const prevVal = parseInt(prev);
+  const usage = document.getElementById(usageId);
+  if (val > prevVal) {
+    usage.style.display = 'block';
+    usage.textContent = `💧 Pemakaian: ${val - prevVal} m³ · Estimasi: Rp ${((val-prevVal)*2000+5000).toLocaleString('id-ID')}`;
+  } else {
+    usage.style.display = 'none';
+  }
+}
+
+function savePetugas(cardId, fieldId, currDispId, usageDispId) {
+  const val = document.getElementById(fieldId).value;
+  if (!val) { showToast('⚠️ Masukkan angka meteran dulu'); return; }
+  const card = document.getElementById(cardId);
+  const num = parseInt(cardId.split('-')[1]);
+  // Update card UI
+  card.classList.remove('pending'); card.classList.add('done');
+  card.querySelector('.p-meter-val.empty').classList.remove('empty');
+  card.querySelector('[style*="fef3c7"]').textContent = '✓ Selesai';
+  card.querySelector('[style*="fef3c7"]').style.cssText = 'background:#dcfce7;color:#16a34a;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700';
+  const currEl = card.querySelector('.p-meter-curr .p-meter-val');
+  currEl.textContent = String(parseInt(val)).padStart(5,'0');
+  // Add usage chip
+  const prev = parseInt(card.querySelector('.p-meter-prev .p-meter-val').textContent);
+  const usage = parseInt(val) - prev;
+  if (!card.querySelector('.p-usage-chip')) {
+    const chip = document.createElement('div');
+    chip.className = 'p-usage-chip';
+    chip.textContent = '+' + usage + ' m³';
+    card.querySelector('.p-meter-row').appendChild(chip);
+  }
+  // Remove input area
+  card.querySelector('.p-inline-input').remove();
+  card.querySelector('.p-input-btn').remove();
+  showToast(`✅ Meteran disimpan! Pemakaian: ${usage} m³`);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
